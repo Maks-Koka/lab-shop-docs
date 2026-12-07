@@ -42,6 +42,9 @@ nav:
           - ADR-0003 Композиція замість успадкування: architecture/adr/ADR-0003-composition-over-inheritance.md
           - ADR-0004 HTTP-шар на stdlib та API-first: architecture/adr/ADR-0004-stdlib-http-api-first.md
   - Супровід:
+      - "RB-001 Розгортання і відкат": runbooks/RB-001.md
+      - Каталог алертів: runbooks/alerts.md
+      - SLA / SLO / SLI: ops/slo.md
       - Аудит актуальності: ops/freshness.md
       - CHANGELOG: ops/changelog.md
 
@@ -82,3 +85,4 @@ validation:
 
 not_in_nav: |
   /api/openapi.yaml
+  /slo.yaml

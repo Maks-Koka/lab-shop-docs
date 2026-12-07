@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from app.bootstrap import build_shop
 from app.dto import CartItem, Order, Product
 
-API_VERSION = "1.2.0"
+API_VERSION = "1.3.0"  # application release (contract version: info.version in openapi.yaml)
 REGIONS = ("kyiv", "lviv", "odesa", "chernivtsi")
 CURRENCIES = ("UAH", "USD", "EUR")
 MAX_PRICE = 1_000_000
@@ -157,6 +157,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT", "8000"))
     print(f"Lab Shop API {API_VERSION} on http://localhost:{port}")
+    ThreadingHTTPServer.allow_reuse_address = False  # fail loudly if the port is already taken
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 

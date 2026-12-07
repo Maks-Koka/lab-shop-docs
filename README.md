@@ -14,8 +14,8 @@ HTTP REST API та базу знань за принципом **Documentation a
 ```bash
 git clone https://github.com/Maks-Koka/lab-shop-docs.git && cd lab-shop-docs
 python tools/smoke_test.py        # 6 бізнес-сценаріїв -> all PASS
-python -m app.http_api            # API на http://localhost:8000
-curl http://localhost:8000/health
+SHOP_DATA_FILE=data/orders.json python -m app.http_api   # API на http://127.0.0.1:8000 (дані у файлі, RFC-001)
+curl http://127.0.0.1:8000/health
 ```
 
 Документація локально:
