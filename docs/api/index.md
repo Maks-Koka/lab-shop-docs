@@ -33,4 +33,4 @@ flowchart LR
 - Довідник внутрішніх модулів з docstring: [reference](reference.md).
 - Як запустити API локально: [локальне середовище](../developer/local-setup.md).
 
-Міграційний гайд для v2 — див. [migration guide](migration-v2.md).
+Міграційний гайд з'явиться разом з першою breaking-зміною контракту (v2.0.0) — див. правило docs-or-don't-merge у [CONTRIBUTING](../developer/contributing.md#docs-or-dont-merge).
