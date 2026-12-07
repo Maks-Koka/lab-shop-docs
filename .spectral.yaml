@@ -1,0 +1,41 @@
+# Мінімальний набір правил якості контракту (ЛР11, Завдання 2.3)
+extends: ["spectral:oas"]
+rules:
+  operation-description-required:
+    description: Кожна операція має непорожній description
+    severity: error
+    given: "$.paths[*][get,post,put,patch,delete]"
+    then:
+      field: description
+      function: truthy
+  schema-example-required:
+    description: Кожна схема components.schemas має хоча б один example
+    severity: error
+    given: "$.components.schemas[*]"
+    then:
+      field: example
+      function: defined
+  error-responses-use-common-schema:
+    description: Відповіді 4xx/5xx посилаються на спільні components.responses (єдиний об'єкт Error)
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^[45]/))]"
+    then:
+      field: $ref
+      function: pattern
+      functionOptions:
+        match: "^#/components/responses/"
+  operation-500-documented:
+    description: Кожна операція /api/* документує 500
+    severity: error
+    given: "$.paths[?(@property.match(/^\/api/))][get,post,delete]"
+    then:
+      field: responses.500
+      function: defined
+  info-version-semver:
+    description: info.version у форматі SemVer
+    severity: error
+    given: "$.info.version"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^\d+\.\d+\.\d+$"

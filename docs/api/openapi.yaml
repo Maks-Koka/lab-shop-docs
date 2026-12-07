@@ -1,0 +1,465 @@
+openapi: 3.0.3
+info:
+  title: Lab Shop Orders API
+  version: 1.2.0
+  description: |
+    REST API модуля замовлень інтернет-магазину (ЛР11, підхід API-first).
+    Цей файл — єдине джерело істини: з нього рендериться довідка Swagger UI,
+    генерується клієнтський SDK і запускаються contract-тести Schemathesis.
+  contact:
+    name: Кока Максим
+    url: https://github.com/Maks-Koka/lab-shop-docs
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:8000
+    description: Локальний запуск (python -m app.http_api)
+tags:
+  - name: system
+    description: Службові ендпоінти
+  - name: pricing
+    description: Розрахунок вартості
+  - name: orders
+    description: Життєвий цикл замовлення
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Перевірка живості сервісу
+      description: Повертає статус сервісу та версію API. Використовується health-перевіркою під час розгортання.
+      responses:
+        '200':
+          description: Сервіс працює
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ok
+                version: 1.2.0
+  /api/v1/quote:
+    post:
+      tags: [pricing]
+      operationId: quoteOrder
+      summary: Розрахувати вартість кошика
+      description: >-
+        Рахує підсумок без оформлення замовлення: знижка за промокодом, податок за регіоном,
+        доставка (безкоштовна від 2000 грн) та конвертація у валюту `currency`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+            example:
+              order_id: 1
+              customer_email: client1@mail.com
+              region: lviv
+              discount_code: WELCOME10
+              currency: USD
+              items:
+                - sku: SKU-1
+                  name: Keyboard
+                  price: 900
+                  quantity: 1
+      responses:
+        '200':
+          description: Розрахунок виконано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceQuote'
+              example:
+                subtotal: 900.0
+                discounted: 810.0
+                tax: 162.0
+                shipping: 70
+                total: 1042.0
+                converted: 25.01
+                currency: USD
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/orders:
+    post:
+      tags: [orders]
+      operationId: placeOrder
+      summary: Оформити та оплатити замовлення
+      description: >-
+        Рахує суму, списує оплату через платіжний шлюз, резервує товар, зберігає замовлення,
+        нараховує бонуси і надсилає сповіщення. Ідентифікатор `order_id` має бути унікальним.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              order_id: 3
+              customer_email: client3@mail.com
+              customer_phone: '+380000000000'
+              region: lviv
+              discount_code: WELCOME10
+              items:
+                - sku: SKU-1
+                  name: Keyboard
+                  price: 900
+                  quantity: 1
+                - sku: SKU-2
+                  name: Mouse
+                  price: 350
+                  quantity: 2
+      responses:
+        '201':
+          description: Замовлення створено та оплачено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPlaced'
+              example:
+                order_id: 3
+                status: paid
+                total: 1870.0
+                payment:
+                  ok: true
+                  transaction_id: tx-3
+                  amount: 1870.0
+                  fee: 56.42
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/orders/{orderId}/invoice:
+    get:
+      tags: [orders]
+      operationId: getInvoice
+      summary: Отримати рахунок замовлення
+      description: Формує текстовий рахунок збереженого замовлення (позиції, нетто, податок, разом).
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Рахунок сформовано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+              example:
+                order_id: 3
+                invoice: "Lab8 Shop LLC - invoice #3\nKeyboard x1 = 900.00\nMouse x2 = 700.00\nNet: 1510.00  Tax: 288.00  Total: 1798.00"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/orders/{orderId}:
+    delete:
+      tags: [orders]
+      operationId: cancelOrder
+      summary: Скасувати замовлення з поверненням коштів
+      description: Повертає товар на склад, списує бонуси, повертає оплату через шлюз і позначає замовлення як `cancelled`.
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Замовлення скасовано, кошти повернено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCancelled'
+              example:
+                order_id: 3
+                status: cancelled
+                refund:
+                  ok: true
+                  transaction_id: rf-3
+                  amount: -1870.0
+                  fee: -46.42
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: Ідентифікатор замовлення
+      schema:
+        type: integer
+        minimum: 1
+        example: 3
+  responses:
+    BadRequest:
+      description: Запит не пройшов валідацію
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_ERROR
+            message: Field 'region' is required
+    NotFound:
+      description: Замовлення не знайдено
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: ORDER_NOT_FOUND
+            message: Order 42 not found
+    Conflict:
+      description: Конфлікт стану замовлення
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: ORDER_EXISTS
+            message: Order 3 already exists
+    InternalError:
+      description: Внутрішня помилка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: INTERNAL_ERROR
+            message: Unexpected failure
+  schemas:
+    Error:
+      type: object
+      description: Спільний об'єкт помилки для всіх маршрутів (4xx/5xx).
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [VALIDATION_ERROR, NOT_FOUND, ORDER_NOT_FOUND, ORDER_EXISTS, ORDER_ALREADY_CANCELLED, INTERNAL_ERROR]
+          example: ORDER_NOT_FOUND
+        message:
+          type: string
+          example: Order 42 not found
+      example:
+        code: ORDER_NOT_FOUND
+        message: Order 42 not found
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        version:
+          type: string
+          example: 1.2.0
+      example:
+        status: ok
+        version: 1.2.0
+    CartItem:
+      type: object
+      description: Позиція кошика
+      required: [sku, name, price, quantity]
+      properties:
+        sku:
+          type: string
+          example: SKU-1
+        name:
+          type: string
+          example: Keyboard
+        price:
+          type: number
+          format: double
+          minimum: 0
+          example: 900
+        quantity:
+          type: integer
+          minimum: 1
+          example: 1
+      example:
+        sku: SKU-1
+        name: Keyboard
+        price: 900
+        quantity: 1
+    OrderRequest:
+      type: object
+      description: Дані нового замовлення
+      required: [order_id, customer_email, region, items]
+      properties:
+        order_id:
+          type: integer
+          minimum: 1
+          example: 3
+        customer_email:
+          type: string
+          format: email
+          example: client3@mail.com
+        customer_phone:
+          type: string
+          example: '+380000000000'
+        region:
+          $ref: '#/components/schemas/Region'
+        discount_code:
+          type: string
+          description: Промокод (невідомий код = без знижки)
+          example: WELCOME10
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CartItem'
+      example:
+        order_id: 3
+        customer_email: client3@mail.com
+        region: lviv
+        items:
+          - sku: SKU-1
+            name: Keyboard
+            price: 900
+            quantity: 1
+    QuoteRequest:
+      description: Кошик для розрахунку та цільова валюта
+      allOf:
+        - $ref: '#/components/schemas/OrderRequest'
+        - type: object
+          properties:
+            currency:
+              $ref: '#/components/schemas/Currency'
+      example:
+        order_id: 1
+        customer_email: client1@mail.com
+        region: kyiv
+        currency: EUR
+        items:
+          - sku: SKU-2
+            name: Mouse
+            price: 350
+            quantity: 2
+    Region:
+      type: string
+      description: Регіон доставки (впливає на ставку податку і вартість доставки)
+      enum: [kyiv, lviv, odesa, chernivtsi]
+      example: lviv
+    Currency:
+      type: string
+      enum: [UAH, USD, EUR]
+      default: UAH
+      example: USD
+    PriceQuote:
+      type: object
+      required: [subtotal, discounted, tax, shipping, total, converted, currency]
+      properties:
+        subtotal:
+          type: number
+          example: 900.0
+        discounted:
+          type: number
+          example: 810.0
+        tax:
+          type: number
+          example: 162.0
+        shipping:
+          type: number
+          example: 70
+        total:
+          type: number
+          example: 1042.0
+        converted:
+          type: number
+          example: 25.01
+        currency:
+          $ref: '#/components/schemas/Currency'
+      example:
+        subtotal: 900.0
+        discounted: 810.0
+        tax: 162.0
+        shipping: 70
+        total: 1042.0
+        converted: 25.01
+        currency: USD
+    PaymentResult:
+      type: object
+      required: [ok, transaction_id, amount, fee]
+      properties:
+        ok:
+          type: boolean
+          example: true
+        transaction_id:
+          type: string
+          example: tx-3
+        amount:
+          type: number
+          example: 1870.0
+        fee:
+          type: number
+          example: 56.42
+      example:
+        ok: true
+        transaction_id: tx-3
+        amount: 1870.0
+        fee: 56.42
+    OrderStatus:
+      type: string
+      enum: [new, paid, failed, cancelled]
+      example: paid
+    OrderPlaced:
+      type: object
+      required: [order_id, status, total, payment]
+      properties:
+        order_id:
+          type: integer
+          example: 3
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        total:
+          type: number
+          example: 1870.0
+        payment:
+          $ref: '#/components/schemas/PaymentResult'
+      example:
+        order_id: 3
+        status: paid
+        total: 1870.0
+        payment:
+          ok: true
+          transaction_id: tx-3
+          amount: 1870.0
+          fee: 56.42
+    OrderCancelled:
+      type: object
+      required: [order_id, status, refund]
+      properties:
+        order_id:
+          type: integer
+          example: 3
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        refund:
+          $ref: '#/components/schemas/PaymentResult'
+      example:
+        order_id: 3
+        status: cancelled
+        refund:
+          ok: true
+          transaction_id: rf-3
+          amount: -1870.0
+          fee: -46.42
+    Invoice:
+      type: object
+      required: [order_id, invoice]
+      properties:
+        order_id:
+          type: integer
+          example: 3
+        invoice:
+          type: string
+          example: "Lab8 Shop LLC - invoice #3"
+      example:
+        order_id: 3
+        invoice: "Lab8 Shop LLC - invoice #3\nKeyboard x1 = 900.00"
