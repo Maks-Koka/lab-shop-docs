@@ -27,7 +27,7 @@ rules:
   operation-500-documented:
     description: Кожна операція /api/* документує 500
     severity: error
-    given: "$.paths[?(@property.match(/^\/api/))][get,post,delete]"
+    given: "$.paths[?(@property.startsWith('/api'))][get,post,delete]"
     then:
       field: responses.500
       function: defined

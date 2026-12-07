@@ -11,6 +11,7 @@ Endpoints (contract: ``docs/api/openapi.yaml``):
 Run:  ``python -m app.http_api``  (port 8000, env ``PORT`` overrides).
 """
 import json
+import math
 import os
 import re
 from dataclasses import asdict
@@ -22,6 +23,9 @@ from app.dto import CartItem, Order, Product
 API_VERSION = "1.2.0"
 REGIONS = ("kyiv", "lviv", "odesa", "chernivtsi")
 CURRENCIES = ("UAH", "USD", "EUR")
+MAX_PRICE = 1_000_000
+MAX_QUANTITY = 1000
+MAX_ORDER_ID = 2_147_483_647
 
 _shop = build_shop()
 
@@ -47,6 +51,8 @@ def parse_order(body):
         raise ApiError(400, "VALIDATION_ERROR", f"Unknown region '{body['region']}'")
     if not isinstance(body["items"], list) or not body["items"]:
         raise ApiError(400, "VALIDATION_ERROR", "Field 'items' must be a non-empty array")
+    if not isinstance(body["order_id"], int) or not 1 <= body["order_id"] <= MAX_ORDER_ID:
+        raise ApiError(400, "VALIDATION_ERROR", f"Field 'order_id' must be an integer in 1..{MAX_ORDER_ID}")
     order = Order(int(body["order_id"]), body["customer_email"], body.get("customer_phone", ""),
                   body["region"], discount_code=body.get("discount_code", ""))
     for raw in body["items"]:
@@ -55,8 +61,10 @@ def parse_order(body):
             quantity = int(raw["quantity"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ApiError(400, "VALIDATION_ERROR", f"Bad cart item: {exc}") from exc
-        if quantity < 1:
-            raise ApiError(400, "VALIDATION_ERROR", "Item quantity must be >= 1")
+        if not 1 <= quantity <= MAX_QUANTITY:
+            raise ApiError(400, "VALIDATION_ERROR", f"Item quantity must be in 1..{MAX_QUANTITY}")
+        if not (math.isfinite(product.price) and 0 <= product.price <= MAX_PRICE):
+            raise ApiError(400, "VALIDATION_ERROR", f"Item price must be in 0..{MAX_PRICE}")
         order.items.append(CartItem(product, quantity))
     return order
 

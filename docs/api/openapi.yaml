@@ -277,10 +277,12 @@ components:
           type: number
           format: double
           minimum: 0
+          maximum: 1000000
           example: 900
         quantity:
           type: integer
           minimum: 1
+          maximum: 1000
           example: 1
       example:
         sku: SKU-1
@@ -295,6 +297,7 @@ components:
         order_id:
           type: integer
           minimum: 1
+          maximum: 2147483647
           example: 3
         customer_email:
           type: string

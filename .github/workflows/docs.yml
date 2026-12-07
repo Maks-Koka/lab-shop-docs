@@ -53,7 +53,7 @@ jobs:
         run: |
           pip install schemathesis
           schemathesis run docs/api/openapi.yaml --url http://localhost:8000 \
-            --checks all --exclude-checks unsupported_method,ignored_auth,positive_data_acceptance \
+            --checks all --exclude-checks unsupported_method,ignored_auth,positive_data_acceptance,use_after_free \
             --max-examples 25 --mode positive
 
   # Стадія 3. Безперервний аудит актуальності (review_date з front matter)

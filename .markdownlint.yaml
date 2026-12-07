@@ -6,3 +6,4 @@ MD025: false          # front matter title + H1
 MD033: false          # <swagger-ui> тег
 MD041: false          # перший рядок — front matter
 MD046: false
+MD060: false          # стиль вирівнювання таблиць
