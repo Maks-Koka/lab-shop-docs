@@ -45,6 +45,8 @@ jobs:
           python-version: "3.12"
       - name: Smoke-тест бізнес-сценаріїв
         run: python tools/smoke_test.py
+      - name: Регресійний тест інциденту INC-001
+        run: python tools/test_incident.py
       - name: Запуск API у фоні
         run: |
           python -m app.http_api > api.log 2>&1 &

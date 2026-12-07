@@ -49,6 +49,9 @@ nav:
           - "RFC-001 Постійне сховище": changes/RFC-001.md
           - "Протокол CCB-001": changes/CCB-001.md
           - Release Checklist: changes/release-checklist.md
+      - "Інциденти":
+          - "Legacy: PaymentClient": legacy/payment-client.md
+          - "INC-001 Incident Report": incidents/INC-001.md
       - Аудит актуальності: ops/freshness.md
       - CHANGELOG: ops/changelog.md
 
