@@ -1,0 +1,6 @@
+mkdocs-material==9.*
+mkdocs-mermaid2-plugin
+mkdocs-git-revision-date-localized-plugin
+mkdocs-swagger-ui-tag
+pdoc
+pyyaml

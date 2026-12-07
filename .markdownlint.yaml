@@ -1,0 +1,8 @@
+default: true
+MD013: false          # довгі рядки українською — норма
+MD024:
+  siblings_only: true
+MD025: false          # front matter title + H1
+MD033: false          # <swagger-ui> тег
+MD041: false          # перший рядок — front matter
+MD046: false

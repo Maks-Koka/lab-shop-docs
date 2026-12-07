@@ -1,0 +1,8 @@
+# Власники документації (Лекція 8: «зміна без рев'ю власника не зливається»).
+# Разом із branch protection "Require review from Code Owners" для main.
+*                         @Maks-Koka
+/docs/                    @Maks-Koka
+/docs/api/openapi.yaml    @Maks-Koka
+/docs/architecture/       @Maks-Koka
+/mkdocs.yml               @Maks-Koka
+/.github/workflows/       @Maks-Koka

@@ -1,0 +1,84 @@
+site_name: Lab Shop — база знань
+site_description: Documentation as Code для модуля інтернет-магазину (ЛР11–12, ІЯ та СПС)
+site_author: Кока Максим
+repo_url: https://github.com/Maks-Koka/lab-shop-docs
+site_url: https://maks-koka.github.io/lab-shop-docs/
+edit_uri: edit/main/docs/
+copyright: "© 2026 Кока Максим — Documentation as Code"
+
+theme:
+  name: material
+  language: uk
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+
+# Рівні піраміди документації (README -> Developer -> API -> Architecture) + експлуатація
+nav:
+  - Головна: index.md
+  - "Рівень 2 · Розробникам":
+      - Як долучитися (CONTRIBUTING): developer/contributing.md
+      - Локальне середовище: developer/local-setup.md
+      - Стандарти коду: developer/coding-standards.md
+      - "Стара інструкція (deprecated)": developer/setup-legacy.md
+  - "Рівень 3 · API":
+      - Огляд API: api/index.md
+      - Swagger UI (OpenAPI): api/swagger.md
+      - Довідник з docstring: api/reference.md
+  - "Рівень 4 · Архітектура":
+      - SDD: architecture/sdd.md
+      - ISD: architecture/isd.md
+      - ADR:
+          - Реєстр ADR: architecture/adr/index.md
+          - ADR-0001 Ієрархія документів через успадкування: architecture/adr/ADR-0001-document-inheritance.md
+          - ADR-0002 Composition root і DI: architecture/adr/ADR-0002-composition-root.md
+          - ADR-0003 Композиція замість успадкування: architecture/adr/ADR-0003-composition-over-inheritance.md
+          - ADR-0004 HTTP-шар на stdlib та API-first: architecture/adr/ADR-0004-stdlib-http-api-first.md
+  - Супровід:
+      - Аудит актуальності: ops/freshness.md
+      - CHANGELOG: ops/changelog.md
+
+plugins:
+  - search:
+      lang: [uk, en]
+  - mermaid2
+  - swagger-ui-tag
+  - git-revision-date-localized:
+      type: date
+      locale: uk
+      fallback_to_build_date: true
+      enable_creation_date: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid_custom
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+
+not_in_nav: |
+  /api/openapi.yaml
