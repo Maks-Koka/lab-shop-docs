@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.idea/
+site/
+sdk-client/
+docs/api/reference/
+.obsidian/workspace*.json
+node_modules/
