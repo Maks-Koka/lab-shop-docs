@@ -45,6 +45,10 @@ nav:
       - "RB-001 Розгортання і відкат": runbooks/RB-001.md
       - Каталог алертів: runbooks/alerts.md
       - SLA / SLO / SLI: ops/slo.md
+      - "Управління змінами":
+          - "RFC-001 Постійне сховище": changes/RFC-001.md
+          - "Протокол CCB-001": changes/CCB-001.md
+          - Release Checklist: changes/release-checklist.md
       - Аудит актуальності: ops/freshness.md
       - CHANGELOG: ops/changelog.md
 
