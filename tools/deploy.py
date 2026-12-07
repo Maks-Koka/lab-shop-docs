@@ -90,6 +90,8 @@ def rollback_to(ref):
     stop_api()
     start_api()
     ok = healthy()
+    if ok:
+        STATE.write_text(json.dumps({"current": ref, "previous": ref}))
     log(f"ROLLBACK {'OK' if ok else 'FAILED -> escalate to L3 (see RB-001)'}: {ref}")
     return 0 if ok else 2
 
