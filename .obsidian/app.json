@@ -1,0 +1,10 @@
+{
+  "newLinkFormat": "relative",
+  "useMarkdownLinks": true,
+  "userIgnoreFilters": [
+    "sdk-client/",
+    "docs/api/reference/",
+    "site/",
+    "data/"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "collapse-filter": true,
+  "search": "-path:sdk-client -path:docs/api/reference",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": true,
+  "collapse-color-groups": true,
+  "colorGroups": [
+    {
+      "query": "path:docs/architecture/adr",
+      "color": {
+        "a": 1,
+        "rgb": 15026253
+      }
+    },
+    {
+      "query": "path:docs/architecture",
+      "color": {
+        "a": 1,
+        "rgb": 16098596
+      }
+    },
+    {
+      "query": "path:docs/api",
+      "color": {
+        "a": 1,
+        "rgb": 4099071
+      }
+    },
+    {
+      "query": "path:docs/developer",
+      "color": {
+        "a": 1,
+        "rgb": 3187820
+      }
+    },
+    {
+      "query": "path:docs/runbooks OR path:docs/ops OR path:docs/changes OR path:docs/incidents OR path:docs/legacy OR path:docs/maintenance-plan",
+      "color": {
+        "a": 1,
+        "rgb": 11032055
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": -1.5,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.5,
+  "repelStrength": 12,
+  "linkStrength": 1,
+  "linkDistance": 180,
+  "scale": 0.6419479163601979,
+  "close": true
+}
