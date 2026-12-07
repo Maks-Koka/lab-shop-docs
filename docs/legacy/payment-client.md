@@ -1,5 +1,5 @@
 ---
-title: Legacy: PaymentClient (реверс-інжиніринг)
+title: "Legacy — PaymentClient (реверс-інжиніринг)"
 owner: "@Maks-Koka"
 status: published
 review_date: 2027-01-07

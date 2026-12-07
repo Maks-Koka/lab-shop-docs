@@ -15,6 +15,9 @@ class FulfillmentService:
         self._store.save(order)
         self._loyalty.add_points(order.customer_email, order.total)
 
+    def find(self, order_id: int) -> Order:
+        return self._store.get(order_id)
+
     def cancel(self, order_id: int) -> Order:
         order = self._store.get(order_id)
         self._stock.release(order.items)

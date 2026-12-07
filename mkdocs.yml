@@ -52,6 +52,9 @@ nav:
       - "Інциденти":
           - "Legacy: PaymentClient": legacy/payment-client.md
           - "INC-001 Incident Report": incidents/INC-001.md
+          - "Post-Mortem та RCA": incidents/postmortem-INC-001.md
+          - "План CAPA": incidents/CAPA.md
+      - "SWEBOK Maintenance Plan": maintenance-plan.md
       - Аудит актуальності: ops/freshness.md
       - CHANGELOG: ops/changelog.md
 

@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from app.bootstrap import build_shop
 from app.dto import CartItem, Order, Product
+from app.payment_client import PaymentClient, PaymentUnavailable
 
 API_VERSION = "1.3.0"  # application release (contract version: info.version in openapi.yaml)
 REGIONS = ("kyiv", "lviv", "odesa", "chernivtsi")
@@ -83,11 +84,13 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "LabShop/" + API_VERSION
 
     # ---- helpers -------------------------------------------------------
-    def _send(self, status, payload, content_type="application/json"):
+    def _send(self, status, payload, content_type="application/json", headers=None):
         data = payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
@@ -105,7 +108,10 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         try:
             if method == "GET" and path == "/health":
-                return self._send(200, {"status": "ok", "version": API_VERSION})
+                # PA-1: health reflects the external payment gateway, so ShopHealthDegraded can fire
+                if not PaymentClient().ping():
+                    return self._send(503, {"status": "degraded", "version": API_VERSION, "payment_gateway": "down"})
+                return self._send(200, {"status": "ok", "version": API_VERSION, "payment_gateway": "up"})
             if method == "POST" and path == "/api/v1/quote":
                 body = self._body()
                 order = parse_order(body)
@@ -136,6 +142,10 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(404, "NOT_FOUND", f"No route for {method} {path}")
         except ApiError as err:
             return self._send(err.status, {"code": err.code, "message": err.message})
+        except PaymentUnavailable as exc:  # CAPA-2: typed, fast, documented error instead of a hanging 500
+            self.log_error("payment gateway unavailable: %s", exc)
+            return self._send(503, {"code": "PAYMENT_UNAVAILABLE", "message": f"{exc}; nothing was charged or refunded, retry later"},
+                              headers={"Retry-After": "30"})
         except Exception as exc:  # noqa: BLE001  -- last-resort handler, see RB-001
             self.log_error("internal error: %r", exc)
             return self._send(500, {"code": "INTERNAL_ERROR", "message": str(exc)})

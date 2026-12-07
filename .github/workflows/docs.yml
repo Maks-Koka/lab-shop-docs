@@ -68,7 +68,9 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - name: Перелік прострочених сторінок
-        run: python tools/check_review_dates.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python tools/check_review_dates.py | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Стадія 4. Strict-збірка сайту: будь-яке попередження = Exit Code 1
   build:

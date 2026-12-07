@@ -23,8 +23,11 @@ class CheckoutService:
         return result
 
     def cancel_order(self, order_id: int) -> PaymentResult:
-        order = self._fulfillment.cancel(order_id)
+        # CAPA-1: money first, state second. If the refund fails, the order stays "paid"
+        # and the customer can retry; the order is never "cancelled" without a refund.
+        order = self._fulfillment.find(order_id)
         result = self._payments.refund(order)
+        self._fulfillment.cancel(order_id)
         returned_tax = self._pricing.quote(order).tax
         self._notifications.order_cancelled(order)
         self._events.log(f"order {order_id} cancelled, tax returned {returned_tax}")
