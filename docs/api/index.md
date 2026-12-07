@@ -32,3 +32,5 @@ flowchart LR
 - Інтерактивна довідка: [Swagger UI](swagger.md) — рендериться з файлу контракту, а не копіює його.
 - Довідник внутрішніх модулів з docstring: [reference](reference.md).
 - Як запустити API локально: [локальне середовище](../developer/local-setup.md).
+
+Міграційний гайд для v2 — див. [migration guide](migration-v2.md).
