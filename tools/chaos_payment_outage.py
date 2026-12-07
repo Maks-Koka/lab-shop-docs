@@ -38,6 +38,7 @@ def main():
     p.add_argument("--api", default="http://127.0.0.1:8080")
     p.add_argument("--fault", default="data/gateway.down")
     p.add_argument("--minutes", type=float, default=2)
+    p.add_argument("--start", type=int, default=301, help="first order id (use a fresh range per run)")
     a = p.parse_args()
     fault = Path(a.fault)
     stats = {"total": 0, "5xx": 0}
@@ -51,14 +52,15 @@ def main():
         return status, payload
 
     print(f"{utc()}Z == baseline: gateway OK ==")
-    for i in (301, 302, 303):
+    base = [a.start, a.start + 1, a.start + 2]
+    for i in base:
         log("POST", "/api/v1/orders", order(i))
     fault.parent.mkdir(exist_ok=True)
     fault.touch()
     print(f"{utc()}Z == FAULT INJECTED: {fault} (payment gateway unreachable) ==")
     end = time.time() + a.minutes * 60
-    n = 304
-    cancel_queue = [301, 302, 303]
+    n = a.start + 3
+    cancel_queue = list(base)
     while time.time() < end:
         log("GET", "/health")
         log("POST", "/api/v1/orders", order(n))
