@@ -13,7 +13,7 @@ info:
     name: MIT
     url: https://opensource.org/licenses/MIT
 servers:
-  - url: http://localhost:8000
+  - url: http://127.0.0.1:8000
     description: Локальний запуск (python -m app.http_api)
 tags:
   - name: system
@@ -122,12 +122,12 @@ paths:
               example:
                 order_id: 3
                 status: paid
-                total: 1870.0
+                total: 1798.0
                 payment:
                   ok: true
                   transaction_id: tx-3
-                  amount: 1870.0
-                  fee: 56.42
+                  amount: 1798.0
+                  fee: 54.45
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
@@ -177,8 +177,8 @@ paths:
                 refund:
                   ok: true
                   transaction_id: rf-3
-                  amount: -1870.0
-                  fee: -46.42
+                  amount: -1798.0
+                  fee: -44.45
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -405,8 +405,8 @@ components:
       example:
         ok: true
         transaction_id: tx-3
-        amount: 1870.0
-        fee: 56.42
+        amount: 1798.0
+        fee: 54.45
     OrderStatus:
       type: string
       enum: [new, paid, failed, cancelled]
@@ -428,12 +428,12 @@ components:
       example:
         order_id: 3
         status: paid
-        total: 1870.0
+        total: 1798.0
         payment:
           ok: true
           transaction_id: tx-3
-          amount: 1870.0
-          fee: 56.42
+          amount: 1798.0
+          fee: 54.45
     OrderCancelled:
       type: object
       required: [order_id, status, refund]
@@ -451,8 +451,8 @@ components:
         refund:
           ok: true
           transaction_id: rf-3
-          amount: -1870.0
-          fee: -46.42
+          amount: -1798.0
+          fee: -44.45
     Invoice:
       type: object
       required: [order_id, invoice]

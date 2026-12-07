@@ -48,11 +48,11 @@ jobs:
       - name: Запуск API у фоні
         run: |
           python -m app.http_api > api.log 2>&1 &
-          sleep 2 && curl -sf http://localhost:8000/health
+          sleep 2 && curl -sf http://127.0.0.1:8000/health
       - name: Schemathesis (відповіді відповідають контракту)
         run: |
           pip install schemathesis
-          schemathesis run docs/api/openapi.yaml --url http://localhost:8000 \
+          schemathesis run docs/api/openapi.yaml --url http://127.0.0.1:8000 \
             --checks all --exclude-checks unsupported_method,ignored_auth,positive_data_acceptance,use_after_free \
             --max-examples 25 --mode positive
 
